@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+azure-identity
+openai
+azure-storage-blob
+azure-cosmos
+python-multipart
+pypdf
+azure-monitor-opentelemetry

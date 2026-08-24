@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rikrit AI</title>
+  <style>
+    :root { --ink:#17212b; --muted:#6b7785; --paper:#f7f5ef; --card:#fffdf8; --accent:#e46b45; --line:#e4ded2; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; color:var(--ink); background:radial-gradient(circle at 90% 0%, #f3d7bf 0 18%, transparent 42%), var(--paper); font-family:Georgia, 'Times New Roman', serif; }
+    main { width:min(900px, 100%); min-height:100vh; margin:auto; padding:32px 20px 20px; display:flex; flex-direction:column; }
+    header { display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding-bottom:22px; }
+    .brand { font-size:26px; letter-spacing:.02em; } .badge { font:12px system-ui,sans-serif; color:var(--muted); }
+    section { flex:1; display:flex; flex-direction:column; justify-content:flex-end; padding:40px 0 22px; }
+    .intro { margin-bottom:28px; } h1 { font-size:clamp(38px, 7vw, 72px); line-height:.98; font-weight:400; margin:0 0 14px; max-width:620px; } p { color:var(--muted); font:16px/1.5 system-ui,sans-serif; margin:0; }
+    #messages { display:flex; flex-direction:column; gap:14px; margin-bottom:22px; } .message { max-width:78%; padding:14px 17px; border:1px solid var(--line); border-radius:5px; font:15px/1.5 system-ui,sans-serif; white-space:pre-wrap; } .user { align-self:flex-end; background:var(--ink); color:#fff; border-color:var(--ink); } .assistant { align-self:flex-start; background:var(--card); }
+    form { display:flex; gap:10px; border-top:1px solid var(--line); padding-top:18px; } textarea { flex:1; resize:none; min-height:52px; max-height:140px; padding:14px; border:1px solid var(--line); border-radius:4px; background:var(--card); color:var(--ink); font:15px system-ui,sans-serif; } button { width:112px; border:0; border-radius:4px; background:var(--accent); color:white; font:600 14px system-ui,sans-serif; cursor:pointer; } button:disabled { opacity:.55; cursor:wait; }
+    @media (max-width:560px) { main { padding:22px 14px 14px; } .message { max-width:90%; } form { flex-direction:column; } button { width:100%; height:48px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header><div class="brand">rikrit.online</div><div class="badge">PRIVATE AI ASSISTANT</div></header>
+    <section>
+      <div class="intro"><h1>Ask clearly.<br>Think further.</h1><p>A simple, private assistant powered by Azure OpenAI.</p></div>
+      <div id="messages" aria-live="polite"></div>
+      <form id="chat-form"><textarea id="message" placeholder="Type your message..." aria-label="Message" required></textarea><button id="send" type="submit">Send</button></form>
+    </section>
+  </main>
+  <script>
+    const form = document.getElementById('chat-form');
+    const input = document.getElementById('message');
+    const messages = document.getElementById('messages');
+    const send = document.getElementById('send');
+    let conversationId = crypto.randomUUID();
+    function addMessage(text, role) { const item = document.createElement('div'); item.className = `message ${role}`; item.textContent = text; messages.appendChild(item); item.scrollIntoView({ behavior:'smooth', block:'nearest' }); }
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault(); const message = input.value.trim(); if (!message) return;
+      addMessage(message, 'user'); input.value = ''; send.disabled = true; send.textContent = 'Thinking...';
+      try { const response = await fetch('/chat', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ message, conversation_id:conversationId }) }); const data = await response.json(); if (!response.ok) throw new Error(data.detail || 'Request failed'); conversationId = data.conversation_id; addMessage(data.answer, 'assistant'); }
+      catch (error) { addMessage(`Sorry, ${error.message}`, 'assistant'); }
+      finally { send.disabled = false; send.textContent = 'Send'; input.focus(); }
+    });
+  </script>
+</body>
+</html>
